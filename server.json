@@ -8,7 +8,7 @@
     "source": "github"
   },
   "websiteUrl": "https://tidybytetools.com/tools/doc2md/",
-  "version": "1.2.5",
+  "version": "1.3.0",
   "icons": [
     {
       "src": "https://tidybytetools.com/assets/img/mark-512.png",
@@ -23,7 +23,7 @@
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "doc2md-lite",
-      "version": "1.2.5",
+      "version": "1.3.0",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
@@ -33,6 +33,13 @@
           "type": "positional",
           "value": "mcp",
           "description": "Starts the MCP server instead of the command-line tool."
+        }
+      ],
+      "runtimeArguments": [
+        {
+          "type": "named",
+          "name": "--with",
+          "value": "mcp>=1.10,<2"
         }
       ]
     }
@@ -64,7 +71,7 @@
         "html",
         "markdown-converter"
       ],
-      "install": "claude mcp add doc2md-lite -- uvx doc2md-lite mcp",
+      "install": "claude mcp add doc2md-lite -- uvx --from \"doc2md-lite[mcp]\" doc2md-lite-mcp",
       "use_when": "Turn this PDF or saved web page into Markdown."
     }
   }

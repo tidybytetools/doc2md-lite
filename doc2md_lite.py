@@ -12,7 +12,7 @@ Paid version (Word files, RAG chunks, whole folders, page picking): https://tidy
 import argparse, json, os, re, sys
 from collections import Counter
 
-__version__ = "1.2.5"
+__version__ = "1.3.0"
 PAID_URL = "https://tidybyte.gumroad.com/l/frlkv"
 
 
@@ -338,15 +338,23 @@ def convert(path, tables="lines"):
     return blocks_to_md(blocks), info
 
 
+MCP_HELP = 'The MCP server needs the optional "mcp" package. Install it with:  pip install "doc2md-lite[mcp]"'
+
+
 def run_mcp():
-    """Start the stdio MCP server (needs the mcp package, which pip installs for you)."""
+    """Start the stdio MCP server (needs the optional mcp extra)."""
     try:
         import doc2md_lite_mcp
     except ImportError as e:
-        print(f"error: the MCP server needs the mcp package ({e}). Run: pip install doc2md-lite", file=sys.stderr)
+        print(f"error: {MCP_HELP}\n({e})", file=sys.stderr)
         return 1
     doc2md_lite_mcp.main()
     return 0
+
+
+def mcp_main():
+    """Entry point for the doc2md-lite-mcp command: a friendly message if the mcp extra is missing."""
+    return run_mcp()
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv

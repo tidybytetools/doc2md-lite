@@ -14,7 +14,7 @@
 
 **One-line install:** `pipx install doc2md-lite` (or `pip install doc2md-lite`). Hosted runs are pay per use on Apify. Apify's free plan includes monthly credit, enough to try it.
 
-**Install in Claude Code:** `claude mcp add doc2md-lite -- uvx doc2md-lite mcp`  
+**Install in Claude Code:** `claude mcp add doc2md-lite -- uvx --from "doc2md-lite[mcp]" doc2md-lite-mcp`  
 **Use it when you ask:** "Turn this PDF or saved web page into Markdown."
 
 [![Tests](https://github.com/tidybytetools/doc2md-lite/actions/workflows/tests.yml/badge.svg)](https://github.com/tidybytetools/doc2md-lite/actions/workflows/tests.yml)
@@ -89,6 +89,12 @@ Also searched as: ES: convertir PDF a Markdown / PT: converter PDF para Markdown
 pip install doc2md-lite
 ```
 
+The basic install is small. The MCP server for your AI app is optional and needs the `mcp` extra, which pulls in a bigger package:
+
+```
+pip install "doc2md-lite[mcp]"
+```
+
 Or use pipx, which keeps it in its own space:
 
 ```
@@ -160,15 +166,13 @@ Pick what fits you. [MarkItDown](https://github.com/microsoft/markitdown) reads 
 
 ## Use it with your AI app (MCP)
 
-There is a small free MCP server built in. It gives your AI app one tool, `convert_to_markdown`. No API key or account is needed. It needs [uv](https://docs.astral.sh/uv/), which gives you the `uvx` command.
+There is a small free MCP server (it needs the `mcp` extra: `pip install "doc2md-lite[mcp]"`, or just use the `uvx` command below). It gives your AI app one tool, `convert_to_markdown`. No API key or account is needed. It needs [uv](https://docs.astral.sh/uv/), which gives you the `uvx` command.
 
 Run it by hand to check it starts (it waits quietly for an app to talk to it):
 
 ```
-uvx --from doc2md-lite doc2md-lite-mcp
+uvx --from "doc2md-lite[mcp]" doc2md-lite-mcp
 ```
-
-Shorter way to start the same server: `uvx doc2md-lite mcp`.
 
 Pick your app below and copy the block. Restart the app after you save.
 
@@ -181,7 +185,7 @@ Open **Settings > Developer > Edit Config**. That opens `claude_desktop_config.j
   "mcpServers": {
     "doc2md-lite": {
       "command": "uvx",
-      "args": ["--from", "doc2md-lite", "doc2md-lite-mcp"]
+      "args": ["--from", "doc2md-lite[mcp]", "doc2md-lite-mcp"]
     }
   }
 }
@@ -198,7 +202,7 @@ Put the same block in `~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` 
   "mcpServers": {
     "doc2md-lite": {
       "command": "uvx",
-      "args": ["--from", "doc2md-lite", "doc2md-lite-mcp"]
+      "args": ["--from", "doc2md-lite[mcp]", "doc2md-lite-mcp"]
     }
   }
 }
@@ -214,7 +218,7 @@ VS Code uses `servers`, not `mcpServers`. Put this in `.vscode/mcp.json` in your
     "doc2md-lite": {
       "type": "stdio",
       "command": "uvx",
-      "args": ["--from", "doc2md-lite", "doc2md-lite-mcp"]
+      "args": ["--from", "doc2md-lite[mcp]", "doc2md-lite-mcp"]
     }
   }
 }
@@ -223,7 +227,7 @@ VS Code uses `servers`, not `mcpServers`. Put this in `.vscode/mcp.json` in your
 Or add it with one command:
 
 ```
-code --add-mcp '{"name":"doc2md-lite","type":"stdio","command":"uvx","args":["--from","doc2md-lite","doc2md-lite-mcp"]}'
+code --add-mcp '{"name":"doc2md-lite","type":"stdio","command":"uvx","args":["--from","doc2md-lite[mcp]","doc2md-lite-mcp"]}'
 ```
 
 ### Cline
@@ -235,7 +239,7 @@ In the Cline panel, click the **MCP Servers** icon, open **Configure**, then cli
   "mcpServers": {
     "doc2md-lite": {
       "command": "uvx",
-      "args": ["--from", "doc2md-lite", "doc2md-lite-mcp"],
+      "args": ["--from", "doc2md-lite[mcp]", "doc2md-lite-mcp"],
       "disabled": false,
       "autoApprove": []
     }
@@ -248,7 +252,7 @@ In the Cline panel, click the **MCP Servers** icon, open **Configure**, then cli
 One command:
 
 ```
-codex mcp add doc2md-lite -- uvx --from doc2md-lite doc2md-lite-mcp
+codex mcp add doc2md-lite -- uvx --from "doc2md-lite[mcp]" doc2md-lite-mcp
 ```
 
 Or add this to `~/.codex/config.toml`:
@@ -256,7 +260,7 @@ Or add this to `~/.codex/config.toml`:
 ```toml
 [mcp_servers.doc2md-lite]
 command = "uvx"
-args = ["--from", "doc2md-lite", "doc2md-lite-mcp"]
+args = ["--from", "doc2md-lite[mcp]", "doc2md-lite-mcp"]
 ```
 
 ### Gemini CLI
