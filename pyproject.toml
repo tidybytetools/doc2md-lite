@@ -15,7 +15,7 @@ dependencies = [
   "pdfplumber>=0.10",
   "beautifulsoup4>=4.12",
 ]
-keywords = ["pdf", "html", "markdown", "pdf-to-markdown", "html-to-markdown", "llm", "rag", "cli", "mcp", "mcp-server"]
+keywords = ["pdf", "html", "markdown", "pdf-to-markdown", "html-to-markdown", "llm", "rag", "cli", "mcp", "mcp-server", "ocr", "reading-order"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Environment :: Console",
@@ -34,6 +34,8 @@ classifiers = [
 
 [project.optional-dependencies]
 mcp = ["mcp>=1.10,<2"]
+# OCR for scanned pages only. Without it, doc2md-lite uses the tesseract program if it is on PATH.
+ocr = ["rapidocr>=3,<4", "onnxruntime>=1.17"]
 
 [project.urls]
 Homepage = "https://tidybytetools.com/tools/doc2md/"

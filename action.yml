@@ -22,9 +22,9 @@ inputs:
     required: false
     default: ""
   tables:
-    description: "PDF tables: lines (tables with borders), text (also tables lined up by spaces), or off."
+    description: "PDF tables: auto (tables with borders and tables lined up by spaces), lines (borders only), text (same as auto), or off."
     required: false
-    default: "lines"
+    default: "auto"
   check:
     description: "Set to true to only check. The step fails if a Markdown copy is missing or out of date. Nothing is written."
     required: false

@@ -115,9 +115,9 @@ def main():
         include = patterns(env("FILES", "**/*.pdf"))
         exclude = patterns(env("EXCLUDE", ""))
         out_dir = env("OUTPUT_DIR", "")
-        tables = env("TABLES", "lines")
-        if tables not in ("lines", "text", "off"):
-            raise ValueError(f"tables must be lines, text or off (got '{tables}')")
+        tables = env("TABLES", "auto")
+        if tables not in ("auto", "lines", "text", "off"):
+            raise ValueError(f"tables must be auto, lines, text or off (got '{tables}')")
         check = flag("CHECK")
         fail_on_scanned = flag("FAIL_ON_SCANNED")
         fail_if_none = flag("FAIL_IF_NO_FILES", "true")

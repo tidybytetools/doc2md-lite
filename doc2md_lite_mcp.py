@@ -24,31 +24,32 @@ mcp = FastMCP("doc2md-lite")
 )
 def convert_to_markdown(
     path: Annotated[str, Field(description="Full path to a .pdf or .html file on this computer.")],
-    tables: Annotated[str, Field(description="How to find tables in a PDF: \"lines\" (default) finds tables with border lines, \"text\" also tries tables lined up by spaces, \"off\" gives plain text.")] = "lines",
+    tables: Annotated[str, Field(description="How to find tables in a PDF: \"auto\" (default) finds tables with border lines and tables lined up by spaces, \"lines\" only tables with border lines, \"text\" is the same as auto, \"off\" gives plain text.")] = "auto",
     output_path: Annotated[str, Field(description="Optional. If set, the Markdown is saved to this path and the path is returned, and an existing file there is replaced. Leave empty to write nothing and get the Markdown back as text.")] = "",
 ) -> str:
     """Turn a local text PDF or saved HTML file into clean Markdown.
 
     Use this when you want to read, quote, summarize or index a document as text,
     for example before RAG chunking or pasting into a prompt. Tables are kept as
-    Markdown tables. Do not use it for scanned PDFs or photos (there is no OCR),
+    Markdown tables. Scanned PDF pages are read with OCR only if an OCR engine is installed (the [ocr] extra or tesseract),
     for live web URLs (save the page as .html first), or when you only need the
     tables as CSV data (use a PDF table extractor instead).
 
     path: full path to a .pdf or .html file on this computer.
-    tables: PDF tables. "lines" (default) finds tables with border lines, "text" also tries
-    tables lined up by spaces, "off" gives plain text.
+    tables: PDF tables. "auto" (default) finds tables with border lines and tables lined up
+    by spaces, "lines" only tables with border lines, "text" is the same as auto, "off" gives plain text.
     output_path: optional. If set, the Markdown is saved there and that path is returned.
     An existing file at that path is replaced. If empty, nothing is written and the
     Markdown text is returned.
 
-    Tables come back as Markdown tables. Scanned (image-only) PDF pages have no text and are skipped.
+    Tables come back as Markdown tables. Running headers, footers, page numbers and watermarks are removed. Two-column pages are read column by column.
+    Scanned (image-only) PDF pages are skipped unless an OCR engine is installed.
     """
     path = os.path.expanduser(path)
     if not os.path.isfile(path):
         raise FileNotFoundError(f"file not found: {path}")
-    if tables not in ("lines", "text", "off"):
-        raise ValueError("tables must be lines, text or off")
+    if tables not in ("auto", "lines", "text", "off"):
+        raise ValueError("tables must be auto, lines, text or off")
     md, _info = lite.convert(path, tables)
     if output_path:
         output_path = os.path.expanduser(output_path)

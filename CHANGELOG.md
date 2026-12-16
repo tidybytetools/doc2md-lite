@@ -4,6 +4,14 @@ What changed in doc2md-lite, newest first.
 
 ## 1.3.0 - 2026-12-15
 
+Better PDF output, measured on the public [benchmark](https://github.com/tidybytetools/benchmark) cases (tests built from them are in `tests/test_bench_cases.py`):
+
+- **Two-column pages are read in the right order** (XY-cut on word positions: left column, then right column, full-width title first).
+- **Running headers, footers, page numbers and watermarks are removed** by default (lines that repeat at the top or bottom of pages, `Page N`, `N of M`, big turned or very light text). `--keep-headers` keeps them.
+- **Tables with no border lines are found** from how the words line up. New default `--tables auto`; `--tables lines` gives the old behaviour. If PyMuPDF is installed it is used as a second opinion on hard pages (`--no-table-fallback` turns it off).
+- **Cheap per-page triage** (text amount, image cover, broken characters) and **OCR only for flagged pages**, as an optional extra: `pip install "doc2md-lite[ocr]"` (RapidOCR) or the `tesseract` program if it is on PATH. The basic install does not change. New `--ocr` option and `triage()` function; `info` now has `ocr_pages`, `flagged_pages` and `removed`.
+- Words in tightly set PDFs keep their spaces (word gap tolerance now follows the font size).
+
 - **Much smaller install.** The `mcp` package is now an optional extra: `pip install "doc2md-lite[mcp]"`. The basic install no longer pulls in about 30 MB of MCP code. The MCP server works the same when the extra is installed. Without it, `doc2md-lite-mcp` prints what to install and stops.
 - MCP app setups now start the server with `uvx --from "doc2md-lite[mcp]" doc2md-lite-mcp`. The old short command `uvx doc2md-lite mcp` prints the install hint instead of starting.
 

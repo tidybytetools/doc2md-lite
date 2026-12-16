@@ -113,7 +113,8 @@ pip install git+https://github.com/tidybytetools/doc2md-lite
 doc2md-lite report.pdf                 # writes report.md
 doc2md-lite page.html -o page.md
 doc2md-lite report.pdf -o -            # print the Markdown on screen
-doc2md-lite report.pdf --tables text   # also find tables with no border lines
+doc2md-lite report.pdf --tables lines  # only tables with border lines (old default)
+doc2md-lite scan.pdf --ocr tesseract    # pick the OCR engine for scanned pages
 ```
 
 Example run:
@@ -141,11 +142,19 @@ What it keeps: headings (found by font size and bold in PDFs), paragraphs, bulle
 
 When you run it in a terminal it ends with one short line about the paid version. `--quiet` turns it off, and it never shows when output is piped or redirected.
 
+### What it does with PDF pages
+
+- **Cheap check of every page first.** It looks at how much text the page has, how much of it is covered by images, and how many characters are broken. Only pages that fail get extra work. Normal text pages stay on the fast path.
+- **OCR only for scanned pages, and only if you want it.** Install `pip install "doc2md-lite[ocr]"` (RapidOCR), or have the `tesseract` program on your PATH, and scanned pages are read too. Without either, they are skipped and listed. The basic install stays small either way. `--ocr off` turns it off.
+- **Two-column pages are read column by column** (left column, then right), with a full-width title first.
+- **Running headers, footers, page numbers and watermarks are removed** (text that repeats at the top or bottom of pages, `Page 3`, `3 of 9`, and big turned or very light text such as `DRAFT`). `--keep-headers` keeps them.
+- **Tables with no border lines are found** from how the words line up (default `--tables auto`). If [PyMuPDF](https://github.com/pymupdf/PyMuPDF) happens to be installed, it is asked as a second opinion on pages that look like a table we could not read. `--no-table-fallback` turns that off.
+
 ## Known limits
 
-- **Scanned PDFs.** Pages that are just an image (no text layer) are skipped, and the tool tells you which ones.
+- **Scanned PDFs need an OCR engine** (see above). OCR'd text comes back as paragraphs, without headings.
 - **Headings in PDFs are a best guess** from font size and bold. Odd layouts may need a quick fix.
-- **Two-column PDFs** (like science papers) may mix the columns.
+- **Unusual layouts** (three or more uneven columns, text wrapped around pictures) can still come out in the wrong order.
 - **One file at a time.** No folders, no page ranges, no Word files, no RAG chunks. The paid version has those.
 - **Files only.** It does not download web pages. Save the page first.
 
@@ -271,7 +280,7 @@ This repo is also a Gemini CLI extension. Install it with:
 gemini extensions install https://github.com/tidybytetools/doc2md-lite
 ```
 
-Tool: `convert_to_markdown(path, tables="lines", output_path="")`. It returns the Markdown text. If you set `output_path`, it saves the file there and returns the path instead.
+Tool: `convert_to_markdown(path, tables="auto", output_path="")`. It returns the Markdown text. If you set `output_path`, it saves the file there and returns the path instead.
 
 ## Use it in GitHub Actions
 
@@ -314,7 +323,7 @@ It runs the code in the same tag you pick. No API key, no account, and your file
 | `files` | `**/*.pdf` | Which files to convert (.pdf, .html, .htm). Glob patterns, one per line or split by commas. |
 | `exclude` | `node_modules/**`, `**/node_modules/**`, `vendor/**` | Patterns to skip. |
 | `output-dir` | (empty) | Folder for the Markdown. It copies the folder layout. Empty saves each `.md` next to its file. |
-| `tables` | `lines` | PDF tables: `lines` (with borders), `text` (also lined up by spaces), or `off`. |
+| `tables` | `auto` | PDF tables: `auto` (with borders or lined up by spaces), `lines` (borders only), `text` (same as auto), or `off`. |
 | `check` | `false` | Only check. Fail if a Markdown copy is missing or out of date. |
 | `fail-on-scanned` | `false` | Fail when a PDF has scanned pages with no text. |
 | `fail-if-no-files` | `true` | Fail when no files match. |
@@ -337,7 +346,7 @@ The run page also gets a short report with one row per file: where the Markdown 
 
 - **Use when:** you have a local PDF with real text (you can select the words) or a saved HTML file, and you want Markdown to read or store.
 - **Don't use when:** the PDF is a scan, the file is .docx, or you need many files or chunks with page numbers. Use the paid version for those.
-- **Input:** a file path, plus optional `tables` (`lines`, `text`, `off`).
+- **Input:** a file path, plus optional `tables` (`auto`, `lines`, `text`, `off`).
 - **Output:** Markdown text. Tables are Markdown tables with the first row as the header.
 - CLI exit code is 0 on success and 1 on error (message on stderr, or `{"ok": false, "error": ...}` with `--json`). See also [`llms.txt`](https://github.com/tidybytetools/doc2md-lite/blob/main/llms.txt).
 
@@ -345,7 +354,10 @@ The run page also gets a short report with one row per file: where the Markdown 
 
 ```python
 from doc2md_lite import convert
-md, info = convert("report.pdf")   # info: type, tables, headings, scanned_pages
+md, info = convert("report.pdf")   # info: type, tables, headings, scanned_pages, ocr_pages, flagged_pages, removed
+
+from doc2md_lite import triage
+triage("report.pdf")   # per page: chars, image_ratio, replacement_ratio, flag ("", "scanned" or "garbled")
 ```
 
 ## Tests
@@ -358,7 +370,7 @@ python3 -m unittest discover tests
 ## FAQ
 
 **What files does the free version read?**
-Text PDFs and saved HTML pages. It skips scanned (picture-only) PDF pages and does not read Word files.
+Text PDFs and saved HTML pages. Scanned (picture-only) PDF pages are read only if you add OCR (`pip install "doc2md-lite[ocr]"` or tesseract); otherwise they are skipped. It does not read Word files.
 
 **Do my files leave my computer?**
 No. The tool runs on your computer. Nothing is uploaded.
