@@ -34,6 +34,17 @@ A tool that turns a text PDF or a saved web page (.html) into clean Markdown. Ta
 
 Need it in the cloud with no install? The pay-per-use version is on [Apify](https://apify.com/tidybytetools/doc-to-markdown?ref=readme).
 
+## Is this the right tool?
+
+**Use it when** you have a text PDF or a saved HTML file and want clean Markdown with tables kept as Markdown tables, from a small MIT install.
+
+**Skip it when:**
+- You need many more file types (Office files, images, audio). [MarkItDown](https://github.com/microsoft/markitdown) reads more formats.
+- Your PDFs are scans or have hard layouts. Use an OCR or layout tool such as [Docling](https://github.com/docling-project/docling) (bigger install).
+- You need Word files or RAG chunks from this tool. Those are in the paid version.
+
+**Alternative to:** MarkItDown and pymupdf4llm for the text-PDF and HTML case. pymupdf4llm uses the AGPL license; this one is MIT.
+
 ## Example
 
 From a saved help page (`returns-help.html` in the tests folder), an actual run wrote this Markdown:
