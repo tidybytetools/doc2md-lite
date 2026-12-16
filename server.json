@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.tidybytetools/doc2md-lite",
+  "name": "com.tidybytetools/doc2md-lite",
   "title": "doc2md-lite",
   "description": "Free PDF or HTML to Markdown. Use it when you ask: Turn this PDF or saved web page into Markdown.",
   "repository": {
