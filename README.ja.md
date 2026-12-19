@@ -1,5 +1,7 @@
 # doc2md-lite
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-tidybytetools-doc2md-lite-90082f72/badge.svg)](https://www.tensorblock.co/mcp/servers/github-tidybytetools-doc2md-lite-90082f72)
+
 🌐 [English](README.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md)
 
 **無料・APIキー不要・自分のパソコンで動くので、ファイルは外に送られません。**
