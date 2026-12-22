@@ -13,6 +13,8 @@ These numbers come from our benchmark run of 2026-12-21 17:01 UTC. Every number 
 
 - Nothing in this run.
 
+Honest note: on the PDF set doc2md-lite uses 617.3 MB of memory at peak, because it loads OCR for the scanned page. pdfplumber uses 62.7 MB.
+
 ## How it was tested
 
 - Every test file is made by a script, so the right answer is known. Each tool runs with its default settings.
