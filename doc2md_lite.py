@@ -44,20 +44,23 @@ def _clean_cell(c):
     return re.sub(r"\s+", " ", str(c)).strip()
 
 
-def clean_table(rows):
+def clean_table(rows, keep_empty=False):
     rows = [[_clean_cell(c) for c in r] for r in rows]
-    rows = [r for r in rows if any(r)]
-    if not rows:
+    if not keep_empty:
+        rows = [r for r in rows if any(r)]
+    if not any(c for r in rows for c in r):
         return []
     width = max(len(r) for r in rows)
     rows = [r + [""] * (width - len(r)) for r in rows]
+    if keep_empty:
+        return rows
     keep = [i for i in range(width) if any(r[i] for r in rows)]
     return [[r[i] for i in keep] for r in rows]
 
 
-def md_table(rows):
+def md_table(rows, keep_empty=False):
     """Rows (first row = header) -> Markdown table text."""
-    rows = clean_table(rows)
+    rows = clean_table(rows, keep_empty)
     if not rows:
         return ""
     esc = lambda c: c.replace("\\", "\\\\").replace("|", "\\|")
@@ -668,6 +671,46 @@ def _html_list(node, depth=0):
     return lines
 
 
+def _span(v):
+    try:
+        n = int(v)
+    except (TypeError, ValueError):
+        return 1
+    return max(1, min(n, 100))
+
+
+def _html_table(c):
+    rows, spans = [], {}
+
+    def fill(row, col):
+        while col in spans:
+            row.append("")
+            spans[col] -= 1
+            if not spans[col]:
+                del spans[col]
+            col += 1
+        return col
+
+    has_spans = False
+    for tr in c.find_all("tr"):
+        if tr.find_parent("table") is not c:
+            continue
+        row, col = [], 0
+        for td in tr.find_all(["th", "td"], recursive=False):
+            col = fill(row, col)
+            cs, rs = _span(td.get("colspan")), _span(td.get("rowspan"))
+            has_spans = has_spans or cs > 1 or rs > 1
+            row.append(re.sub(r"\s+", " ", _inline(td)).strip())
+            row.extend([""] * (cs - 1))
+            if rs > 1:
+                for k in range(cs):
+                    spans[col + k] = rs - 1
+            col += cs
+        fill(row, col)
+        rows.append(row)
+    return rows, has_spans
+
+
 def _html_walk(node, out):
     from bs4 import NavigableString, Tag
     buf = []
@@ -701,12 +744,8 @@ def _html_walk(node, out):
                 out.append(block("list", "\n".join(lines)))
         elif n == "table":
             flush()
-            rows = []
-            for tr in c.find_all("tr"):
-                if tr.find_parent("table") is not c:
-                    continue
-                rows.append([re.sub(r"\s+", " ", _inline(td)).strip() for td in tr.find_all(["th", "td"], recursive=False)])
-            t = md_table(rows)
+            rows, has_spans = _html_table(c)
+            t = md_table(rows, keep_empty=has_spans)
             if t:
                 out.append(block("table", t))
         elif n == "pre":
