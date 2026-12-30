@@ -147,6 +147,7 @@ doc2md-lite report.pdf                 # writes report.md
 doc2md-lite page.html -o page.md
 doc2md-lite report.pdf -o -            # print the Markdown on screen
 doc2md-lite report.pdf --tables lines  # only tables with border lines (old default)
+doc2md-lite report.pdf --page-breaks   # insert <!-- page N --> before each PDF page
 doc2md-lite scan.pdf --ocr tesseract    # pick the OCR engine for scanned pages
 ```
 

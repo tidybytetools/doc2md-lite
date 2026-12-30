@@ -48,6 +48,33 @@ class T(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertFalse(json.loads(r.stdout)["ok"])
 
+    def test_pdf_page_breaks(self):
+        pdf = os.path.join(FX, "bench", "05-long-multipage.pdf")
+        plain, _ = lite.convert(pdf)
+        self.assertNotIn("<!-- page ", plain)
+
+        marked, _ = lite.convert(pdf, page_breaks=True)
+        self.assertTrue(marked.startswith("<!-- page 1 -->\n\n"))
+        self.assertIn("\n\n<!-- page 2 -->\n\n", marked)
+
+        # CLI --page-breaks matches convert(..., page_breaks=True)
+        r = self.cli(pdf, "--page-breaks", "-o", "-")
+        self.assertEqual(r.returncode, 0)
+        self.assertEqual(r.stdout, marked)
+
+        # HTML ignores --page-breaks cleanly
+        html_plain, _ = lite.convert(os.path.join(FX, "returns-help.html"))
+        html_marked, _ = lite.convert(os.path.join(FX, "returns-help.html"), page_breaks=True)
+        self.assertEqual(html_plain, html_marked)
+        self.assertNotIn("<!-- page ", html_marked)
+
+        # Empty/scanned pages without blocks do not get empty markers
+        blocks = [lite.block("heading", "Intro", page=1, level=1), lite.block("para", "After scan", page=3)]
+        self.assertEqual(
+            lite.blocks_to_md(blocks, page_breaks=True),
+            "<!-- page 1 -->\n\n# Intro\n\n<!-- page 3 -->\n\nAfter scan\n",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
