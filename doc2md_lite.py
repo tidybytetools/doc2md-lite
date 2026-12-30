@@ -72,13 +72,20 @@ def block(kind, text, page=None, level=0):
     return {"kind": kind, "text": text, "page": page, "level": level}
 
 
-def blocks_to_md(blocks):
+def blocks_to_md(blocks, page_breaks=False):
     out = []
+    last_page = None
     for b in blocks:
         if b["kind"] == "heading":
-            out.append("#" * b["level"] + " " + b["text"])
+            piece = "#" * b["level"] + " " + b["text"]
         else:
-            out.append(b["text"])
+            piece = b["text"]
+        if not piece.strip():
+            continue
+        if page_breaks and b.get("page") is not None and b["page"] != last_page:
+            out.append(f"<!-- page {b['page']} -->")
+            last_page = b["page"]
+        out.append(piece)
     md = "\n\n".join(x.strip("\n") for x in out if x.strip())
     md = re.sub(r"\n{3,}", "\n\n", md)
     return md.strip() + "\n"
@@ -761,10 +768,11 @@ def html_blocks(path_or_text, keep_chrome=False, is_text=False):
 
 # ---------- top level ----------
 
-def convert(path, tables="auto", ocr="auto", keep_headers=False, table_fallback=True):
+def convert(path, tables="auto", ocr="auto", keep_headers=False, table_fallback=True, page_breaks=False):
     """Return (markdown, info) for one .pdf or .html file.
     PDF options: tables auto|text|lines|off, ocr auto|rapidocr|tesseract|off (only pages flagged as scanned are OCR'd),
-    keep_headers (keep running headers, footers, page numbers and watermarks), table_fallback (PyMuPDF, if installed)."""
+    keep_headers (keep running headers, footers, page numbers and watermarks), table_fallback (PyMuPDF, if installed),
+    page_breaks (insert <!-- page N --> comments before the first block of each PDF page)."""
     ext = os.path.splitext(path)[1].lower()
     info = {"type": ext[1:], "scanned_pages": []}
     if ext == ".pdf":
@@ -778,7 +786,7 @@ def convert(path, tables="auto", ocr="auto", keep_headers=False, table_fallback=
         raise ValueError(f"lite reads .pdf and .html only (got '{ext}'). Word files need the paid version: {PAID_URL}")
     info["tables"] = sum(1 for b in blocks if b["kind"] == "table")
     info["headings"] = sum(1 for b in blocks if b["kind"] == "heading")
-    return blocks_to_md(blocks), info
+    return blocks_to_md(blocks, page_breaks=page_breaks and ext == ".pdf"), info
 
 
 MCP_HELP = 'The MCP server needs the optional "mcp" package. Install it with:  pip install "doc2md-lite[mcp]"'
@@ -811,6 +819,7 @@ def main(argv=None):
     ap.add_argument("--ocr", choices=["auto", "rapidocr", "tesseract", "off"], default="auto",
                     help="OCR for scanned pages: auto uses RapidOCR (pip install 'doc2md-lite[ocr]') or tesseract if found; text pages are never OCR'd")
     ap.add_argument("--keep-headers", action="store_true", help="keep running headers, footers, page numbers and watermarks")
+    ap.add_argument("--page-breaks", action="store_true", help="insert <!-- page N --> comments before each PDF page")
     ap.add_argument("--no-table-fallback", action="store_true", help="never ask PyMuPDF (used only if installed) for hard tables")
     ap.add_argument("--json", action="store_true", help="print a JSON summary (for scripts and agents)")
     ap.add_argument("-q", "--quiet", action="store_true", help="no tip about the paid version")
@@ -819,7 +828,7 @@ def main(argv=None):
     try:
         if not os.path.isfile(a.file):
             raise FileNotFoundError(f"file not found: {a.file}")
-        md, info = convert(a.file, a.tables, ocr=a.ocr, keep_headers=a.keep_headers, table_fallback=not a.no_table_fallback)
+        md, info = convert(a.file, a.tables, ocr=a.ocr, keep_headers=a.keep_headers, table_fallback=not a.no_table_fallback, page_breaks=a.page_breaks)
         out = a.output or os.path.splitext(a.file)[0] + ".md"
         if out == "-":
             sys.stdout.write(md)
